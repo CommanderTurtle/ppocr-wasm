@@ -27,7 +27,26 @@
       </fieldset>
       <div id="form-field" hidden>
         <div class="settings-row"><label>Preset<select id="preset"><option value="sign">Sign type</option><option value="scene">Scene & count</option><option value="custom">Custom form</option></select></label><span class="model-note">Choices, bounded counts, strings and box references</span></div>
-        <textarea id="schema" aria-label="Structured form JSON" spellcheck="false">{"sign":{"enum":["stop","yield","speed limit"]}}</textarea>
+        <p id="form-hint">Give each answer a name and say what it can contain. Enter only the fields here; the app adds the <code>form</code> wrapper.</p>
+        <textarea id="schema" aria-label="Structured form JSON" aria-describedby="form-hint" spellcheck="false">{"sign":{"enum":["stop","yield","speed limit"]}}</textarea>
+        <details id="form-guide">
+          <summary>How to write a Mirage form</summary>
+          <p>Try a photo of a road sign. Choose <strong>Sign type</strong>, then <strong>Analyze</strong>. Under <strong>Decisions</strong>, <code>sign</code> is the name you supplied and its value is the model’s choice. Edit the JSON and analyze again to ask different questions about the same photo.</p>
+          <pre><code>{
+  "sign": { "enum": ["stop", "yield", "speed limit"] },
+  "location": { "x-source": "bbox", "x-of": "sign" },
+  "cars": { "type": "integer", "minimum": 0, "maximum": 8 },
+  "sign_text": { "type": "string" }
+}</code></pre>
+          <dl>
+            <dt>Choice</dt><dd><code>enum</code> lists the possible answers. Use distinct labels that can be told apart from the image.</dd>
+            <dt>Box</dt><dd><code>x-of</code> names an earlier choice field. The box is <code>[left, top, right, bottom]</code> on a 0–1000 scale for each image axis, not pixels.</dd>
+            <dt>Count</dt><dd>Set both integer bounds, inclusive. Here <code>cars</code> can return 0 through 8.</dd>
+            <dt>Text</dt><dd><code>string</code> asks for a short answer. For all the visible writing and its boxes instead, use <strong>Describe image → Text</strong>.</dd>
+          </dl>
+          <p>In the <strong>JSON</strong> tab, read <code>form.sign.value</code> for the answer and <code>form.sign.probabilities</code> for the choice scores. <code>"-"</code> is the abstention option; a <code>null</code> choice means no label was selected. Scores are estimates, so check the image when choices are close.</p>
+          <a href="https://cactuscompute.com/blog/mirage#give-it-a-decision-to-make" target="_blank" rel="noopener noreferrer">Cactus’s worked stop-sign example ↗</a>
+        </details>
       </div>
       <details id="advanced"><summary>Detection settings</summary><div class="settings-row">
         <label>Object confidence<input id="confidence" type="number" min="0" max="1" step="0.05" value="0.5" required></label>
